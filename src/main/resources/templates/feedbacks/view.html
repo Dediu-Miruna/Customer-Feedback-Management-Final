@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Feedback #' + ${feedback.feedbackId}, currentPage='feedbacks')}">
+<head>
+    <title>Detalii Feedback</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 th:text="'Feedback #' + ${feedback.feedbackId}"></h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <a th:href="@{/feedbacks}">Feedback-uri</a>
+                <span>/</span>
+                <span th:text="'#' + ${feedback.feedbackId}"></span>
+            </div>
+        </div>
+        <div class="btn-group">
+            <a th:href="@{/feedbacks/{id}/edit(id=${feedback.feedbackId})}" class="btn btn-outline">✏️ Editează</a>
+            <a th:href="@{/feedbacks/{id}/create-ticket(id=${feedback.feedbackId})}" 
+               class="btn btn-primary"
+               th:if="${!feedback.hasActiveTickets()}">Creează Ticket</a>
+            <a th:href="@{/feedbacks/{id}/delete(id=${feedback.feedbackId})}" 
+               class="btn btn-danger"
+               onclick="return confirm('Ești sigur că vrei să ștergi acest feedback?')"> Șterge</a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <!-- Main Content -->
+        <div>
+            <!-- Feedback Details -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title" th:text="${feedback.titlu}">Titlu Feedback</h3>
+                    <span class="badge" 
+                          th:classappend="'badge-' + ${feedback.tip.name().toLowerCase()}"
+                          th:text="${feedback.tip.name()}"></span>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <p th:text="${feedback.descriere}" style="line-height: 1.8; color: #475569;"></p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">CATEGORIE</div>
+                        <div th:text="${feedback.categorie != null ? feedback.categorie.nume : 'N/A'}"></div>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">PRODUS</div>
+                        <div th:text="${feedback.produs != null ? feedback.produs.fullIdentifier : 'N/A'}"></div>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">SURSĂ</div>
+                        <div th:text="${feedback.source != null ? feedback.source : 'N/A'}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Associated Tickets -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Tickete Asociate</h3>
+                    <span class="badge badge-nou" th:text="${feedback.tichete != null ? feedback.tichete.size() : 0}"></span>
+                </div>
+
+                <div th:if="${feedback.tichete != null and !feedback.tichete.isEmpty()}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Status</th>
+                                <th>Prioritate</th>
+                                <th>Agent</th>
+                                <th>Data Creare</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ticket : ${feedback.tichete}">
+                                <td>
+                                    <a th:href="@{/tickets/{id}(id=${ticket.ticketId})}" 
+                                       th:text="'#' + ${ticket.ticketId}"></a>
+                                </td>
+                                <td>
+                                    <span class="badge" 
+                                          th:classappend="'badge-' + ${ticket.status.name().toLowerCase().replace('_', '-')}"
+                                          th:text="${ticket.status.displayName}"></span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="'badge-' + ${ticket.prioritate.name().toLowerCase()}"
+                                          th:text="${ticket.prioritate.displayName}"></span>
+                                </td>
+                                <td th:text="${ticket.atribuitLui != null ? ticket.atribuitLui.nume : '-'}"></td>
+                                <td th:text="${#temporals.format(ticket.createdAt, 'dd MMM yyyy, HH:mm')}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div th:if="${feedback.tichete == null or feedback.tichete.isEmpty()}" class="text-center text-muted" style="padding: 30px;">
+                    <p>Nu există tickete asociate acestui feedback.</p>
+                    <a th:href="@{/feedbacks/{id}/create-ticket(id=${feedback.feedbackId})}" class="btn btn-primary btn-sm">
+                        🎫 Creează Ticket
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <!-- Client Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Client</h3>
+                </div>
+                <div th:if="${feedback.client != null}">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <div style="width: 48px; height: 48px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            👤
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;" th:text="${feedback.client.displayName}"></div>
+                            <div class="text-muted" style="font-size: 0.875rem;" th:text="${feedback.client.email}"></div>
+                        </div>
+                    </div>
+                    <div th:if="${feedback.client.telefon}" style="font-size: 0.875rem;">
+                        <span class="text-muted">Telefon:</span>
+                        <span th:text="${feedback.client.telefon}"></span>
+                    </div>
+                </div>
+                <div th:if="${feedback.client == null}" class="text-muted">
+                    Client Anonim
+                </div>
+            </div>
+
+            <!-- Sentiment Analysis -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Analiză Sentiment</h3>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 8px;"
+                         th:text="${feedback.sentimentScore >= 70 ?  : (feedback.sentimentScore >= 40 ?  : )}"></div>
+                    <div style="font-size: 2rem; font-weight: 700;" th:text="${feedback.sentimentScore} + '%'">50%</div>
+                    <div class="progress" style="margin-top: 16px;">
+                        <div class="progress-bar"
+                             th:classappend="${feedback.sentimentScore >= 70 ? 'green' : (feedback.sentimentScore >= 40 ? 'yellow' : 'red')}"
+                             th:style="'width: ' + ${feedback.sentimentScore} + '%'"></div>
+                    </div>
+                    <div class="text-muted" style="margin-top: 8px; font-size: 0.875rem;"
+                         th:text="${feedback.sentimentScore >= 70 ? 'Sentiment Pozitiv' : (feedback.sentimentScore >= 40 ? 'Sentiment Neutru' : 'Sentiment Negativ')}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Informații</h3>
+                </div>
+                <div style="font-size: 0.875rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                        <span class="text-muted">Creat la:</span>
+                        <span th:text="${#temporals.format(feedback.createdAt, 'dd MMM yyyy, HH:mm')}"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                        <span class="text-muted">Actualizat:</span>
+                        <span th:text="${feedback.updatedAt != null ? #temporals.format(feedback.updatedAt, 'dd MMM yyyy, HH:mm') : '-'}"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                        <span class="text-muted">Necesită Ticket:</span>
+                        <span th:text="${feedback.needsTicket() ? 'Da' : 'Nu'}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

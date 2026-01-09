@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Clienți', currentPage='clients')}">
+<head>
+    <title>Clienți</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>Clienți</h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <span>Clienți</span>
+            </div>
+        </div>
+        <a th:href="@{/clients/new}" class="btn btn-primary">
+            <span>+</span> Adaugă Client
+        </a>
+    </div>
+
+    <!-- Clients Table -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Lista Clienți</h3>
+            <span class="text-muted" th:text="'(' + ${clients.size()} + ' clienți)'"></span>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nume</th>
+                        <th>Email</th>
+                        <th>Telefon</th>
+                        <th>Status</th>
+                        <th>Feedback-uri</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="client : ${clients}">
+                        <td th:text="'#' + ${client.clientId}"></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 36px; height: 36px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    👤
+                                </div>
+                                <div>
+                                    <div style="font-weight: 500;" th:text="${client.displayName}"></div>
+                                    <div th:if="${client.anonim}" class="text-muted" style="font-size: 0.75rem;">Client Anonim</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${client.email != null ? client.email : '-'}"></td>
+                        <td th:text="${client.telefon != null ? client.telefon : '-'}"></td>
+                        <td>
+                            <span th:if="${client.activ}" class="badge badge-rezolvat">Activ</span>
+                            <span th:unless="${client.activ}" class="badge badge-inchis">Inactiv</span>
+                        </td>
+                        <td th:text="${client.totalFeedbackCount}">0</td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/clients/{id}/edit(id=${client.clientId})}" 
+                                   class="btn btn-outline btn-sm">✏️</a>
+                                <a th:href="@{/clients/{id}/delete(id=${client.clientId})}" 
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Ești sigur că vrei să ștergi acest client?')">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(clients)}">
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="icon">👤</div>
+                                <h3>Nu există clienți</h3>
+                                <p>Adaugă primul client folosind butonul de mai sus.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

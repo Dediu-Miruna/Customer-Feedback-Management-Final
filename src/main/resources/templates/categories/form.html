@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle=${categorie.categorieId != null ? 'Editare' : 'Adăugare'} + ' Categorie', currentPage='categories')}">
+<head>
+    <title>Categorie Form</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 th:text="${categorie.categorieId != null ? 'Editare Categorie' : 'Adaugă Categorie Nouă'}"></h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <a th:href="@{/categories}">Categorii</a>
+                <span>/</span>
+                <span th:text="${categorie.categorieId != null ? 'Editare' : 'Nouă'}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width: 600px;">
+        <div class="card">
+            <form th:action="${categorie.categorieId != null ? '/categories/' + categorie.categorieId : '/categories'}" 
+                  method="post" 
+                  th:object="${categorie}">
+                
+                <!-- Validation Errors -->
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label for="nume">Nume Categorie *</label>
+                    <input type="text" id="nume" th:field="*{nume}" class="form-control" 
+                           placeholder="ex: Suport Tehnic" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="descriere">Descriere</label>
+                    <textarea id="descriere" th:field="*{descriere}" class="form-control" 
+                              placeholder="Descrierea categoriei..." rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="prioritateImplicita">Prioritate Implicită</label>
+                    <select id="prioritateImplicita" th:field="*{prioritateImplicita}" class="form-control">
+                        <option th:each="p : ${T(org.example.customerfeedback.enums.Prioritate).values()}"
+                                th:value="${p.name()}"
+                                th:text="${p.displayName}"></option>
+                    </select>
+                    <small class="text-muted">Prioritatea atribuită automat feedback-urilor din această categorie</small>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" th:field="*{activ}">
+                        <span>Categorie Activă</span>
+                    </label>
+                    <small class="text-muted">Categoriile inactive nu apar în formularele de feedback</small>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${categorie.categorieId != null ? 'Salvează Modificările' : '➕ Adaugă Categorie'}"></span>
+                    </button>
+                    <a th:href="@{/categories}" class="btn btn-outline">Anulează</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle=${client.clientId != null ? 'Editare' : 'Adăugare'} + ' Client', currentPage='clients')}">
+<head>
+    <title>Client Form</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 th:text="${client.clientId != null ? 'Editare Client' : 'Adaugă Client Nou'}"></h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <a th:href="@{/clients}">Clienți</a>
+                <span>/</span>
+                <span th:text="${client.clientId != null ? 'Editare' : 'Nou'}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width: 600px;">
+        <div class="card">
+            <form th:action="${client.clientId != null ? '/clients/' + client.clientId : '/clients'}" 
+                  method="post" 
+                  th:object="${client}">
+                
+                <!-- Validation Errors -->
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label for="nume">Nume Complet *</label>
+                    <input type="text" id="nume" th:field="*{nume}" class="form-control" 
+                           placeholder="ex: Ion Popescu" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" th:field="*{email}" class="form-control" 
+                           placeholder="ex: ion.popescu@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="telefon">Telefon</label>
+                    <input type="tel" id="telefon" th:field="*{telefon}" class="form-control" 
+                           placeholder="ex: +40721234567">
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" th:field="*{anonim}">
+                        <span>Client Anonim</span>
+                    </label>
+                    <small class="text-muted">Clienții anonimi nu au datele de contact vizibile</small>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" th:field="*{activ}">
+                        <span>Client Activ</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${client.clientId != null ? ' Salvează Modificările' : '➕ Adaugă Client'}"></span>
+                    </button>
+                    <a th:href="@{/clients}" class="btn btn-outline">Anulează</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

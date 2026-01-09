@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Feedback-uri', currentPage='feedbacks')}">
+<head>
+    <title>Feedback-uri</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>Feedback-uri</h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <span>Feedback-uri</span>
+            </div>
+        </div>
+        <a th:href="@{/feedbacks/new}" class="btn btn-primary">
+            <span>+</span> Adaugă Feedback
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card">
+        <form th:action="@{/feedbacks}" method="get" class="filters">
+            <div class="filter-group">
+                <label>Tip:</label>
+                <select name="tip" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toate</option>
+                    <option th:each="t : ${T(org.example.customerfeedback.enums.FeedbackType).values()}"
+                            th:value="${t.name()}"
+                            th:text="${t.name()}"
+                            th:selected="${filterTip != null and filterTip.name() == t.name()}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Categorie:</label>
+                <select name="categorieId" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toate</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.categorieId}"
+                            th:text="${cat.nume}"
+                            th:selected="${filterCategorie != null and filterCategorie == cat.categorieId}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <a th:href="@{/feedbacks}" class="btn btn-outline btn-sm">Resetează</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Feedbacks Table -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                Lista Feedback-uri
+                <span class="text-muted" style="font-weight: normal;" th:text="'(' + ${feedbacks.size()} + ' rezultate)'"></span>
+            </h3>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titlu</th>
+                        <th>Tip</th>
+                        <th>Client</th>
+                        <th>Categorie</th>
+                        <th>Sentiment</th>
+                        <th>Data</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="feedback : ${feedbacks}">
+                        <td th:text="'#' + ${feedback.feedbackId}"></td>
+                        <td>
+                            <a th:href="@{/feedbacks/{id}(id=${feedback.feedbackId})}" 
+                               th:text="${#strings.abbreviate(feedback.titlu, 40)}"
+                               style="text-decoration: none; color: var(--primary-color); font-weight: 500;"></a>
+                        </td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="'badge-' + ${feedback.tip.name().toLowerCase()}"
+                                  th:text="${feedback.tip.name()}"></span>
+                        </td>
+                        <td th:text="${feedback.client != null ? feedback.client.displayName : 'Anonim'}"></td>
+                        <td th:text="${feedback.categorie != null ? feedback.categorie.nume : '-'}"></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="progress" style="width: 60px;">
+                                    <div class="progress-bar"
+                                         th:classappend="${feedback.sentimentScore >= 70 ? 'green' : (feedback.sentimentScore >= 40 ? 'yellow' : 'red')}"
+                                         th:style="'width: ' + ${feedback.sentimentScore} + '%'"></div>
+                                </div>
+                                <span th:text="${feedback.sentimentScore} + '%'"></span>
+                            </div>
+                        </td>
+                        <td th:text="${#temporals.format(feedback.createdAt, 'dd MMM yyyy')}"></td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/feedbacks/{id}(id=${feedback.feedbackId})}" 
+                                   class="btn btn-outline btn-sm">👁️</a>
+                                <a th:href="@{/feedbacks/{id}/edit(id=${feedback.feedbackId})}" 
+                                   class="btn btn-outline btn-sm">✏️</a>
+                                <a th:href="@{/feedbacks/{id}/create-ticket(id=${feedback.feedbackId})}" 
+                                   class="btn btn-primary btn-sm"
+                                   th:if="${!feedback.hasActiveTickets()}">🎫</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(feedbacks)}">
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <div class="icon">💬</div>
+                                <h3>Nu există feedback-uri</h3>
+                                <p>Adaugă primul feedback folosind butonul de mai sus.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

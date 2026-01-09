@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle=${feedback.feedbackId != null ? 'Editare' : 'Adăugare'} + ' Feedback', currentPage='feedbacks')}">
+<head>
+    <title>Feedback Form</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 th:text="${feedback.feedbackId != null ? 'Editare Feedback #' + feedback.feedbackId : 'Adaugă Feedback Nou'}"></h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <a th:href="@{/feedbacks}">Feedback-uri</a>
+                <span>/</span>
+                <span th:text="${feedback.feedbackId != null ? 'Editare' : 'Nou'}"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card">
+        <form th:action="${feedback.feedbackId != null ? '/feedbacks/' + feedback.feedbackId : '/feedbacks'}" 
+              method="post" 
+              th:object="${feedback}">
+            
+            <!-- Validation Errors -->
+            <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                <ul style="margin: 0; padding-left: 20px;">
+                    <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                </ul>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="titlu">Titlu *</label>
+                    <input type="text" id="titlu" th:field="*{titlu}" class="form-control" 
+                           placeholder="Introdu titlul feedback-ului" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tip">Tip Feedback *</label>
+                    <select id="tip" th:field="*{tip}" class="form-control" required>
+                        <option value="">-- Selectează tipul --</option>
+                        <option th:each="t : ${T(org.example.customerfeedback.enums.FeedbackType).values()}"
+                                th:value="${t.name()}"
+                                th:text="${t.name()}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="descriere">Descriere *</label>
+                <textarea id="descriere" th:field="*{descriere}" class="form-control" 
+                          placeholder="Descrie în detaliu feedback-ul..." required></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="clientId">Client</label>
+                    <select id="clientId" name="clientId" class="form-control">
+                        <option value="">-- Client Anonim --</option>
+                        <option th:each="client : ${clients}"
+                                th:value="${client.clientId}"
+                                th:text="${client.displayName}"
+                                th:selected="${feedback.client != null and feedback.client.clientId == client.clientId}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="categorieId">Categorie *</label>
+                    <select id="categorieId" name="categorieId" class="form-control" required>
+                        <option value="">-- Selectează categoria --</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.categorieId}"
+                                th:text="${cat.nume}"
+                                th:selected="${feedback.categorie != null and feedback.categorie.categorieId == cat.categorieId}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="produsId">Produs</label>
+                    <select id="produsId" name="produsId" class="form-control">
+                        <option value="">-- Fără produs asociat --</option>
+                        <option th:each="produs : ${products}"
+                                th:value="${produs.produsId}"
+                                th:text="${produs.fullIdentifier}"
+                                th:selected="${feedback.produs != null and feedback.produs.produsId == produs.produsId}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="source">Sursă</label>
+                    <select id="source" th:field="*{source}" class="form-control">
+                        <option value="web">Web</option>
+                        <option value="email">Email</option>
+                        <option value="telefon">Telefon</option>
+                        <option value="chat">Chat</option>
+                        <option value="social">Social Media</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="sentimentScore">Scor Sentiment (0-100)</label>
+                    <input type="number" id="sentimentScore" th:field="*{sentimentScore}" 
+                           class="form-control" min="0" max="100" value="50">
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${feedback.feedbackId != null ? ' Salvează Modificările' : '➕ Adaugă Feedback'}"></span>
+                </button>
+                <a th:href="@{/feedbacks}" class="btn btn-outline">Anulează</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

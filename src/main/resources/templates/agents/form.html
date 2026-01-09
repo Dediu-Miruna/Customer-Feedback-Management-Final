@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle=${agent.agentId != null ? 'Editare' : 'Adăugare'} + ' Agent', currentPage='agents')}">
+<head>
+    <title>Agent Form</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 th:text="${agent.agentId != null ? 'Editare Agent' : 'Adaugă Agent Nou'}"></h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <a th:href="@{/agents}">Agenți</a>
+                <span>/</span>
+                <span th:text="${agent.agentId != null ? 'Editare' : 'Nou'}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width: 600px;">
+        <div class="card">
+            <form th:action="${agent.agentId != null ? '/agents/' + agent.agentId : '/agents'}" 
+                  method="post" 
+                  th:object="${agent}">
+                
+                <!-- Validation Errors -->
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label for="nume">Nume Complet *</label>
+                    <input type="text" id="nume" th:field="*{nume}" class="form-control" 
+                           placeholder="ex: Alexandru Popescu" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" th:field="*{email}" class="form-control" 
+                           placeholder="ex: alex.popescu@support.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="departament">Departament</label>
+                    <select id="departament" th:field="*{departament}" class="form-control">
+                        <option value="">-- Selectează departament --</option>
+                        <option value="Suport Tehnic">Suport Tehnic</option>
+                        <option value="Suport General">Suport General</option>
+                        <option value="Facturare">Facturare</option>
+                        <option value="Vânzări">Vânzări</option>
+                        <option value="Escalări">Escalări</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="maxTickets">Capacitate Maximă Tickete</label>
+                        <input type="number" id="maxTickets" th:field="*{maxTickets}" 
+                               class="form-control" min="1" max="50" value="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dataAngajare">Data Angajării</label>
+                        <input type="date" id="dataAngajare" th:field="*{dataAngajare}" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" th:field="*{activ}">
+                        <span>Agent Activ</span>
+                    </label>
+                    <small class="text-muted">Agenții inactivi nu pot primi tickete noi</small>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${agent.agentId != null ? '💾 Salvează Modificările' : '➕ Adaugă Agent'}"></span>
+                    </button>
+                    <a th:href="@{/agents}" class="btn btn-outline">Anulează</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

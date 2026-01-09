@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Tickete', currentPage='tickets')}">
+<head>
+    <title>Tickete</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>Tickete</h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <span>Tickete</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid" style="margin-bottom: 24px;">
+        <div class="stat-card">
+            <div class="stat-icon blue">📋</div>
+            <div class="stat-info">
+                <h3>Total</h3>
+                <div class="value" th:text="${tickets.size()}">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon yellow"></div>
+            <div class="stat-info">
+                <h3>În Lucru</h3>
+                <div class="value" th:text="${ticketsInProgress}">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"></div>
+            <div class="stat-info">
+                <h3>Rezolvate</h3>
+                <div class="value" th:text="${ticketsResolved}">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red"></div>
+            <div class="stat-info">
+                <h3>SLA Depășit</h3>
+                <div class="value" th:text="${ticketsOverdue}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card">
+        <form th:action="@{/tickets}" method="get" class="filters">
+            <div class="filter-group">
+                <label>Status:</label>
+                <select name="status" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toate</option>
+                    <option th:each="s : ${T(org.example.customerfeedback.enums.TicketStatus).values()}"
+                            th:value="${s.name()}"
+                            th:text="${s.displayName}"
+                            th:selected="${filterStatus != null and filterStatus.name() == s.name()}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Prioritate:</label>
+                <select name="prioritate" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toate</option>
+                    <option th:each="p : ${T(org.example.customerfeedback.enums.Prioritate).values()}"
+                            th:value="${p.name()}"
+                            th:text="${p.displayName}"
+                            th:selected="${filterPrioritate != null and filterPrioritate.name() == p.name()}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Agent:</label>
+                <select name="agentId" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toți</option>
+                    <option value="unassigned" th:selected="${filterAgent != null and filterAgent == -1}">Neatribuite</option>
+                    <option th:each="agent : ${agents}"
+                            th:value="${agent.agentId}"
+                            th:text="${agent.nume}"
+                            th:selected="${filterAgent != null and filterAgent == agent.agentId}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <a th:href="@{/tickets}" class="btn btn-outline btn-sm">Resetează</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titlu</th>
+                        <th>Status</th>
+                        <th>Prioritate</th>
+                        <th>Agent</th>
+                        <th>SLA</th>
+                        <th>Creat</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ticket : ${tickets}">
+                        <td>
+                            <a th:href="@{/tickets/{id}(id=${ticket.ticketId})}" 
+                               th:text="'#' + ${ticket.ticketId}"
+                               style="font-weight: 600; text-decoration: none;"></a>
+                        </td>
+                        <td>
+                            <a th:href="@{/tickets/{id}(id=${ticket.ticketId})}" 
+                               th:text="${ticket.feedback != null ? #strings.abbreviate(ticket.feedback.titlu, 35) : 'N/A'}"
+                               style="text-decoration: none; color: inherit;"></a>
+                        </td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="'badge-' + ${ticket.status.name().toLowerCase().replace('_', '-')}"
+                                  th:text="${ticket.status.displayName}"></span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="'badge-' + ${ticket.prioritate.name().toLowerCase()}"
+                                  th:text="${ticket.prioritate.displayName}"></span>
+                        </td>
+                        <td th:text="${ticket.atribuitLui != null ? ticket.atribuitLui.nume : '-'}">-</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="progress" style="width: 60px;">
+                                    <div class="progress-bar"
+                                         th:classappend="${ticket.slaProgressPercentage < 50 ? 'green' : (ticket.slaProgressPercentage < 80 ? 'yellow' : 'red')}"
+                                         th:style="'width: ' + ${ticket.slaProgressPercentage > 100 ? 100 : ticket.slaProgressPercentage} + '%'"></div>
+                                </div>
+                                <span th:text="${ticket.slaProgressPercentage} + '%'" 
+                                      th:class="${ticket.overdue ? 'text-danger' : ''}"></span>
+                            </div>
+                        </td>
+                        <td th:text="${#temporals.format(ticket.createdAt, 'dd MMM, HH:mm')}"></td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/tickets/{id}(id=${ticket.ticketId})}" 
+                                   class="btn btn-outline btn-sm"></a>
+                                
+                                <!-- Workflow Actions based on current status -->
+                                <a th:if="${ticket.status.name() == 'NOU'}"
+                                   th:href="@{/tickets/{id}/triaza(id=${ticket.ticketId})}" 
+                                   class="btn btn-primary btn-sm"
+                                   title="Triază"></a>
+                                   
+                                <a th:if="${ticket.status.name() == 'TRIAT' and ticket.atribuitLui == null}"
+                                   th:href="@{/tickets/{id}/assign(id=${ticket.ticketId})}" 
+                                   class="btn btn-warning btn-sm"
+                                   title="Atribuie"></a>
+                                   
+                                <a th:if="${ticket.status.name() == 'IN_LUCRU'}"
+                                   th:href="@{/tickets/{id}/resolve(id=${ticket.ticketId})}" 
+                                   class="btn btn-success btn-sm"
+                                   title="Rezolvă"></a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(tickets)}">
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <div class="icon"></div>
+                                <h3>Nu există tickete</h3>
+                                <p>Ticketele vor apărea aici când sunt create din feedback-uri.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

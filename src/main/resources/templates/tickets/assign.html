@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Atribuie Agent', currentPage='tickets')}">
+<head>
+    <title>Atribuie Agent</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 th:text="'Atribuie Agent - Ticket #' + ${ticket.ticketId}"></h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <a th:href="@{/tickets}">Tickete</a>
+                <span>/</span>
+                <a th:href="@{/tickets/{id}(id=${ticket.ticketId})}" th:text="'#' + ${ticket.ticketId}"></a>
+                <span>/</span>
+                <span>Atribuie</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width: 600px;">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Selectează Agent</h3>
+            </div>
+
+            <!-- Ticket Summary -->
+            <div style="background: #f8fafc; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                <div style="font-weight: 600; margin-bottom: 8px;" 
+                     th:text="${ticket.feedback != null ? ticket.feedback.titlu : 'Ticket #' + ticket.ticketId}"></div>
+                <div class="d-flex gap-2">
+                    <span class="badge" 
+                          th:classappend="'badge-' + ${ticket.status.name().toLowerCase().replace('_', '-')}"
+                          th:text="${ticket.status.displayName}"></span>
+                    <span class="badge"
+                          th:classappend="'badge-' + ${ticket.prioritate.name().toLowerCase()}"
+                          th:text="${ticket.prioritate.displayName}"></span>
+                </div>
+            </div>
+
+            <form th:action="@{/tickets/{id}/assign(id=${ticket.ticketId})}" method="post">
+                <div class="form-group">
+                    <label>Agent Disponibil</label>
+                    <div th:each="agent : ${availableAgents}" 
+                         style="display: flex; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; cursor: pointer;"
+                         onclick="this.querySelector('input').checked = true; this.style.borderColor = '#3b82f6'; this.style.background = '#eff6ff';">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="radio" name="agentId" th:value="${agent.agentId}" required 
+                                   style="width: 18px; height: 18px;">
+                            <div>
+                                <div style="font-weight: 600;" th:text="${agent.nume}"></div>
+                                <div class="text-muted" style="font-size: 0.875rem;" th:text="${agent.departament}"></div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div th:text="${agent.activeTicketsCount} + '/' + ${agent.maxTickets} + ' tickete'"></div>
+                            <div class="progress" style="width: 80px; margin-top: 4px;">
+                                <div class="progress-bar"
+                                     th:classappend="${(agent.activeTicketsCount * 100 / agent.maxTickets) < 50 ? 'green' : ((agent.activeTicketsCount * 100 / agent.maxTickets) < 80 ? 'yellow' : 'red')}"
+                                     th:style="'width: ' + ${agent.activeTicketsCount * 100 / agent.maxTickets} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${#lists.isEmpty(availableAgents)}" class="alert alert-warning">
+                        Nu există agenți disponibili momentan. Toți agenții sunt la capacitate maximă.
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary" th:disabled="${#lists.isEmpty(availableAgents)}">
+                        👤 Atribuie Agent
+                    </button>
+                    <a th:href="@{/tickets/{id}(id=${ticket.ticketId})}" class="btn btn-outline">Anulează</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

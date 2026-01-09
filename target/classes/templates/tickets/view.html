@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Ticket #' + ${ticket.ticketId}, currentPage='tickets')}">
+<head>
+    <title>Detalii Ticket</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 th:text="'Ticket #' + ${ticket.ticketId}"></h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <a th:href="@{/tickets}">Tickete</a>
+                <span>/</span>
+                <span th:text="'#' + ${ticket.ticketId}"></span>
+            </div>
+        </div>
+        <div class="btn-group">
+            <!-- Workflow buttons based on current status -->
+            <a th:if="${ticket.status.name() == 'NOU'}"
+               th:href="@{/tickets/{id}/triaza(id=${ticket.ticketId})}" 
+               class="btn btn-primary"> Triază</a>
+               
+            <a th:if="${ticket.status.name() == 'TRIAT' or ticket.status.name() == 'NOU'}"
+               th:href="@{/tickets/{id}/assign(id=${ticket.ticketId})}" 
+               class="btn btn-warning"> Atribuie Agent</a>
+               
+            <a th:if="${ticket.status.name() == 'IN_LUCRU'}"
+               th:href="@{/tickets/{id}/resolve(id=${ticket.ticketId})}" 
+               class="btn btn-success"> Marchează Rezolvat</a>
+               
+            <a th:if="${ticket.status.name() == 'REZOLVAT'}"
+               th:href="@{/tickets/{id}/close(id=${ticket.ticketId})}" 
+               class="btn btn-secondary"> Închide</a>
+               
+            <a th:if="${ticket.status.name() == 'IN_LUCRU' or ticket.status.name() == 'TRIAT'}"
+               th:href="@{/tickets/{id}/escalate(id=${ticket.ticketId})}" 
+               class="btn btn-danger"> Escaladează</a>
+               
+            <a th:if="${ticket.status.name() == 'INCHIS' or ticket.status.name() == 'REZOLVAT'}"
+               th:href="@{/tickets/{id}/reopen(id=${ticket.ticketId})}" 
+               class="btn btn-outline"> Redeschide</a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <!-- Main Content -->
+        <div>
+            <!-- Ticket Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title" th:text="${ticket.feedback != null ? ticket.feedback.titlu : 'Ticket #' + ticket.ticketId}"></h3>
+                    <div class="btn-group">
+                        <span class="badge" 
+                              th:classappend="'badge-' + ${ticket.status.name().toLowerCase().replace('_', '-')}"
+                              th:text="${ticket.status.displayName}"></span>
+                        <span class="badge"
+                              th:classappend="'badge-' + ${ticket.prioritate.name().toLowerCase()}"
+                              th:text="${ticket.prioritate.displayName}"></span>
+                    </div>
+                </div>
+
+                <div th:if="${ticket.feedback != null}" style="margin-bottom: 20px;">
+                    <p th:text="${ticket.feedback.descriere}" style="line-height: 1.8; color: #475569;"></p>
+                </div>
+
+                <!-- SLA Progress -->
+                <div style="background: #f8fafc; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span class="text-muted">Progres SLA</span>
+                        <span th:class="${ticket.overdue ? 'text-danger' : ''}"
+                              th:text="${ticket.slaProgressPercentage} + '% din ' + ${ticket.prioritate.timpRezolvareOre} + 'h'"></span>
+                    </div>
+                    <div class="progress" style="height: 12px;">
+                        <div class="progress-bar"
+                             th:classappend="${ticket.slaProgressPercentage < 50 ? 'green' : (ticket.slaProgressPercentage < 80 ? 'yellow' : 'red')}"
+                             th:style="'width: ' + ${ticket.slaProgressPercentage > 100 ? 100 : ticket.slaProgressPercentage} + '%'"></div>
+                    </div>
+                    <div th:if="${ticket.overdue}" class="alert alert-danger" style="margin-top: 12px; margin-bottom: 0;">
+                         Acest ticket a depășit timpul SLA alocat!
+                    </div>
+                </div>
+
+                <!-- Ticket Details Grid -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">AGENT ATRIBUIT</div>
+                        <div th:text="${ticket.atribuitLui != null ? ticket.atribuitLui.nume : 'Neatribuit'}"></div>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">ORE SCURSE</div>
+                        <div th:text="${ticket.elapsedHours} + 'h'"></div>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">CATEGORIE</div>
+                        <div th:text="${ticket.feedback != null and ticket.feedback.categorie != null ? ticket.feedback.categorie.nume : 'N/A'}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Comentarii</h3>
+                    <span class="badge badge-nou" th:text="${ticket.comentarii != null ? ticket.comentarii.size() : 0}"></span>
+                </div>
+
+                <!-- Add Comment Form -->
+                <form th:action="@{/tickets/{id}/comments(id=${ticket.ticketId})}" method="post" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <textarea name="text" class="form-control" placeholder="Adaugă un comentariu..." rows="3" required></textarea>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" name="isInternal" value="true">
+                            <span class="text-muted" style="font-size: 0.875rem;">Comentariu intern (vizibil doar pentru agenți)</span>
+                        </label>
+                        <button type="submit" class="btn btn-primary btn-sm"> Adaugă</button>
+                    </div>
+                </form>
+
+                <!-- Comments List -->
+                <div th:if="${ticket.comentarii != null and !ticket.comentarii.isEmpty()}">
+                    <div th:each="comentariu : ${ticket.comentarii}" 
+                         style="padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px;"
+                         th:style="${comentariu.internal ? 'background: #fef3c7; border-left: 4px solid #f59e0b;' : 'background: #f8fafc;'}">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="font-weight: 600;" th:text="${comentariu.autor}">Autor</span>
+                            <div>
+                                <span th:if="${comentariu.internal}" class="badge badge-medie" style="margin-right: 8px;">Intern</span>
+                                <span class="text-muted" style="font-size: 0.75rem;" 
+                                      th:text="${#temporals.format(comentariu.createdAt, 'dd MMM yyyy, HH:mm')}"></span>
+                            </div>
+                        </div>
+                        <p th:text="${comentariu.text}" style="margin: 0; line-height: 1.6;"></p>
+                    </div>
+                </div>
+                
+                <div th:if="${ticket.comentarii == null or ticket.comentarii.isEmpty()}" class="text-center text-muted" style="padding: 30px;">
+                    Nu există comentarii încă.
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <!-- Status Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Istoric Status</h3>
+                </div>
+                
+                <div class="timeline" th:if="${ticket.istorice != null and !ticket.istorice.isEmpty()}">
+                    <div th:each="istoric : ${ticket.istorice}" class="timeline-item">
+                        <div class="time" th:text="${#temporals.format(istoric.modificatLa, 'dd MMM, HH:mm')}"></div>
+                        <div class="content">
+                            <div>
+                                <span class="badge badge-sm" 
+                                      th:classappend="'badge-' + ${istoric.vechiulStatus != null ? istoric.vechiulStatus.name().toLowerCase().replace('_', '-') : 'nou'}"
+                                      th:text="${istoric.vechiulStatus != null ? istoric.vechiulStatus.displayName : '-'}"></span>
+                                →
+                                <span class="badge badge-sm" 
+                                      th:classappend="'badge-' + ${istoric.noulStatus.name().toLowerCase().replace('_', '-')}"
+                                      th:text="${istoric.noulStatus.displayName}"></span>
+                            </div>
+                            <div class="text-muted" style="font-size: 0.75rem; margin-top: 4px;"
+                                 th:text="'de ' + ${istoric.modificatDe}"></div>
+                            <div th:if="${istoric.motiv}" style="font-size: 0.875rem; margin-top: 4px; font-style: italic;"
+                                 th:text="'Motiv: ' + ${istoric.motiv}"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${ticket.istorice == null or ticket.istorice.isEmpty()}" class="text-center text-muted" style="padding: 20px;">
+                    Nu există istoric de modificări.
+                </div>
+            </div>
+
+            <!-- Client Info -->
+            <div class="card" th:if="${ticket.feedback != null and ticket.feedback.client != null}">
+                <div class="card-header">
+                    <h3 class="card-title">Client</h3>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 48px; height: 48px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                        👤
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;" th:text="${ticket.feedback.client.displayName}"></div>
+                        <div class="text-muted" style="font-size: 0.875rem;" th:text="${ticket.feedback.client.email}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timestamps -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Date Importante</h3>
+                </div>
+                <div style="font-size: 0.875rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                        <span class="text-muted">Creat:</span>
+                        <span th:text="${#temporals.format(ticket.createdAt, 'dd MMM yyyy, HH:mm')}"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                        <span class="text-muted">Actualizat:</span>
+                        <span th:text="${ticket.updatedAt != null ? #temporals.format(ticket.updatedAt, 'dd MMM yyyy, HH:mm') : '-'}"></span>
+                    </div>
+                    <div th:if="${ticket.resolvedAt}" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                        <span class="text-muted">Rezolvat:</span>
+                        <span th:text="${#temporals.format(ticket.resolvedAt, 'dd MMM yyyy, HH:mm')}"></span>
+                    </div>
+                    <div th:if="${ticket.closedAt}" style="display: flex; justify-content: space-between; padding: 8px 0;">
+                        <span class="text-muted">Închis:</span>
+                        <span th:text="${#temporals.format(ticket.closedAt, 'dd MMM yyyy, HH:mm')}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Feedback -->
+            <div class="card" th:if="${ticket.feedback != null}">
+                <div class="card-header">
+                    <h3 class="card-title">Feedback Asociat</h3>
+                </div>
+                <a th:href="@{/feedbacks/{id}(id=${ticket.feedback.feedbackId})}" style="text-decoration: none; color: inherit;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="badge" 
+                              th:classappend="'badge-' + ${ticket.feedback.tip.name().toLowerCase()}"
+                              th:text="${ticket.feedback.tip.name()}"></span>
+                        <span th:text="'#' + ${ticket.feedback.feedbackId}"></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' - Customer Feedback'">Customer Feedback Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>
+                    <span></span>
+                    <span>Feedback System</span>
+                </h1>
+            </div>
+            <ul class="sidebar-nav">
+                <li>
+                    <a th:href="@{/}" th:classappend="${currentPage == 'dashboard'} ? 'active' : ''">
+                        <span class="icon"></span>
+                        <span class="text">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/feedbacks}" th:classappend="${currentPage == 'feedbacks'} ? 'active' : ''">
+                        <span class="icon"></span>
+                        <span class="text">Feedback-uri</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/tickets}" th:classappend="${currentPage == 'tickets'} ? 'active' : ''">
+                        <span class="icon"></span>
+                        <span class="text">Tickete</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/agents}" th:classappend="${currentPage == 'agents'} ? 'active' : ''">
+                        <span class="icon"></span>
+                        <span class="text">Agenți</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/clients}" th:classappend="${currentPage == 'clients'} ? 'active' : ''">
+                        <span class="icon"></span>
+                        <span class="text">Clienți</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/categories}" th:classappend="${currentPage == 'categories'} ? 'active' : ''">
+                        <span class="icon"></span>
+                        <span class="text">Categorii</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Alert Messages -->
+            <div th:if="${successMessage}" class="alert alert-success">
+                <span>✓</span>
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger">
+                <span>✕</span>
+                <span th:text="${errorMessage}"></span>
+            </div>
+            
+            <!-- Page Content - acest div va fi înlocuit -->
+            <div th:replace="${content}">
+                <!-- Content placeholder -->
+            </div>
+        </main>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

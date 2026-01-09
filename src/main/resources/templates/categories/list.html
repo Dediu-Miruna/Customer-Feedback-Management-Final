@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Categorii', currentPage='categories')}">
+<head>
+    <title>Categorii</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>Categorii</h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <span>Categorii</span>
+            </div>
+        </div>
+        <a th:href="@{/categories/new}" class="btn btn-primary">
+            <span>+</span> Adaugă Categorie
+        </a>
+    </div>
+
+    <!-- Categories Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        <div th:each="categorie : ${categories}" class="card" style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="width: 48px; height: 48px; background: #f0fdf4; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        📁
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.125rem; margin-bottom: 4px;" th:text="${categorie.nume}">Categorie</h3>
+                        <span class="badge"
+                              th:classappend="'badge-' + ${categorie.prioritateImplicita.name().toLowerCase()}"
+                              th:text="${categorie.prioritateImplicita.displayName}"></span>
+                    </div>
+                </div>
+                <span th:if="${categorie.activ}" class="badge badge-rezolvat">Activă</span>
+                <span th:unless="${categorie.activ}" class="badge badge-inchis">Inactivă</span>
+            </div>
+
+            <div th:if="${categorie.descriere}" style="margin-top: 16px; color: #64748b; font-size: 0.875rem;">
+                <p th:text="${categorie.descriere}"></p>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+                <a th:href="@{/categories/{id}/edit(id=${categorie.categorieId})}" 
+                   class="btn btn-outline btn-sm" style="flex: 1;">✏️ Editează</a>
+                <a th:href="@{/categories/{id}/delete(id=${categorie.categorieId})}" 
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Ești sigur că vrei să ștergi această categorie?')">🗑️</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(categories)}" class="card">
+        <div class="empty-state">
+            <div class="icon">📁</div>
+            <h3>Nu există categorii</h3>
+            <p>Adaugă prima categorie folosind butonul de mai sus.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

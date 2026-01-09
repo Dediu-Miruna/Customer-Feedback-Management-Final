@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Agenți', currentPage='agents')}">
+<head>
+    <title>Agenți</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>Agenți Suport</h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <span>Agenți</span>
+            </div>
+        </div>
+        <a th:href="@{/agents/new}" class="btn btn-primary">
+            <span>+</span> Adaugă Agent
+        </a>
+    </div>
+
+    <!-- Agents Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+        <div th:each="agent : ${agents}" class="card" style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="display: flex; gap: 16px;">
+                    <div style="width: 56px; height: 56px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        👤
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.125rem; margin-bottom: 4px;" th:text="${agent.nume}">Nume Agent</h3>
+                        <div class="text-muted" style="font-size: 0.875rem;" th:text="${agent.email}"></div>
+                        <div class="text-muted" style="font-size: 0.875rem;" th:text="${agent.departament}"></div>
+                    </div>
+                </div>
+                <span th:if="${agent.activ}" class="badge badge-rezolvat">Activ</span>
+                <span th:unless="${agent.activ}" class="badge badge-inchis">Inactiv</span>
+            </div>
+
+            <!-- Capacity -->
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span class="text-muted">Capacitate</span>
+                    <span th:text="${agent.activeTicketsCount} + ' / ' + ${agent.maxTickets} + ' tickete'"></span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar"
+                         th:classappend="${agent.maxTickets > 0 ? ((agent.activeTicketsCount * 100 / agent.maxTickets) < 50 ? 'green' : ((agent.activeTicketsCount * 100 / agent.maxTickets) < 80 ? 'yellow' : 'red')) : 'green'}"
+                         th:style="'width: ' + ${agent.maxTickets > 0 ? (agent.activeTicketsCount * 100 / agent.maxTickets) : 0} + '%'"></div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px;">
+                <div style="text-align: center; padding: 12px; background: #f8fafc; border-radius: 8px;">
+                    <div style="font-size: 1.5rem; font-weight: 700;" th:text="${agent.activeTicketsCount}">0</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Active</div>
+                </div>
+                <div style="text-align: center; padding: 12px; background: #f8fafc; border-radius: 8px;">
+                    <div style="font-size: 1.5rem; font-weight: 700;" th:text="${#numbers.formatDecimal(agent.rataRezolvare, 1, 0)}">0</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">% Rezolvare</div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; gap: 8px; margin-top: 16px;">
+                <a th:href="@{/agents/{id}(id=${agent.agentId})}" class="btn btn-outline btn-sm" style="flex: 1;">👁️ Vezi</a>
+                <a th:href="@{/agents/{id}/edit(id=${agent.agentId})}" class="btn btn-outline btn-sm" style="flex: 1;">✏️ Editează</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(agents)}" class="card">
+        <div class="empty-state">
+            <div class="icon">👥</div>
+            <h3>Nu există agenți</h3>
+            <p>Adaugă primul agent de suport folosind butonul de mai sus.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

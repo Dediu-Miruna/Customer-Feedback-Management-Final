@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      th:replace="~{layout :: html(content=~{::main}, pageTitle='Dashboard', currentPage='dashboard')}">
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+<main>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>Dashboard</h2>
+            <div class="breadcrumb">
+                <span>Acasă</span>
+                <span>/</span>
+                <span>Dashboard</span>
+            </div>
+        </div>
+        <div>
+            <span class="text-muted" th:text="'Actualizat la: ' + ${#temporals.format(#temporals.createNow(), 'dd MMM yyyy, HH:mm')}"></span>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue"></div>
+            <div class="stat-info">
+                <h3>Total Feedback</h3>
+                <div class="value" th:text="${totalFeedbacks}">0</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon yellow"></div>
+            <div class="stat-info">
+                <h3>Tickete Active</h3>
+                <div class="value" th:text="${activeTickets}">0</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon green"></div>
+            <div class="stat-info">
+                <h3>Rezolvate Azi</h3>
+                <div class="value" th:text="${resolvedToday}">0</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon red"></div>
+            <div class="stat-info">
+                <h3>SLA Depășit</h3>
+                <div class="value" th:text="${overdueTickets}">0</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon purple"></div>
+            <div class="stat-info">
+                <h3>Agenți Activi</h3>
+                <div class="value" th:text="${activeAgents}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <!-- Recent Tickets -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Tickete Recente</h3>
+                <a th:href="@{/tickets}" class="btn btn-outline btn-sm">Vezi toate →</a>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titlu</th>
+                            <th>Status</th>
+                            <th>Prioritate</th>
+                            <th>Agent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ticket : ${recentTickets}">
+                            <td th:text="'#' + ${ticket.ticketId}"></td>
+                            <td>
+                                <a th:href="@{/tickets/{id}(id=${ticket.ticketId})}" 
+                                   th:text="${ticket.feedback?.titlu != null ? ticket.feedback.titlu : 'N/A'}"></a>
+                            </td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="'badge-' + ${ticket.status.name().toLowerCase().replace('_', '-')}"
+                                      th:text="${ticket.status.displayName}"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'badge-' + ${ticket.prioritate.name().toLowerCase()}"
+                                      th:text="${ticket.prioritate.displayName}"></span>
+                            </td>
+                            <td th:text="${ticket.atribuitLui != null ? ticket.atribuitLui.nume : '-'}">-</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentTickets)}">
+                            <td colspan="5" class="text-center text-muted">Nu există tickete</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Feedbacks -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Feedback Nou</h3>
+                <a th:href="@{/feedbacks}" class="btn btn-outline btn-sm">Vezi toate →</a>
+            </div>
+            
+            <div th:each="feedback : ${recentFeedbacks}" style="padding: 12px 0; border-bottom: 1px solid #e2e8f0;">
+                <div class="d-flex justify-between align-center">
+                    <span class="badge" 
+                          th:classappend="'badge-' + ${feedback.tip.name().toLowerCase()}"
+                          th:text="${feedback.tip.name()}"></span>
+                    <span class="text-muted" style="font-size: 0.75rem;" 
+                          th:text="${#temporals.format(feedback.createdAt, 'dd MMM, HH:mm')}"></span>
+                </div>
+                <div style="margin-top: 8px;">
+                    <a th:href="@{/feedbacks/{id}(id=${feedback.feedbackId})}" 
+                       th:text="${feedback.titlu}" style="font-weight: 500; text-decoration: none; color: inherit;"></a>
+                </div>
+                <div class="text-muted" style="font-size: 0.875rem; margin-top: 4px;"
+                     th:text="${feedback.client != null ? feedback.client.displayName : 'Anonim'}"></div>
+            </div>
+            
+            <div th:if="${#lists.isEmpty(recentFeedbacks)}" class="text-center text-muted" style="padding: 20px;">
+                Nu există feedback nou
+            </div>
+        </div>
+    </div>
+
+    <!-- Distribution by Status -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h3 class="card-title">Distribuție Tickete per Status</h3>
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <div th:each="entry : ${statusDistribution}" style="flex: 1; min-width: 150px; text-align: center; padding: 16px;">
+                <div style="font-size: 2rem; font-weight: 700;" th:text="${entry.value}">0</div>
+                <div class="text-muted" th:text="${entry.key.displayName}">Status</div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
